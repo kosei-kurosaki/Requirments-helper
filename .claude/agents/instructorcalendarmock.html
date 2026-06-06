@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stivot - インストラクター予約管理システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f8f9fa;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* サイドバー */
+        .sidebar {
+            width: 240px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-buttons {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: #3498db;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .sidebar-btn:hover {
+            background: #2980b9;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-section {
+            margin-bottom: 8px;
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-item.active {
+            background: rgba(52, 152, 219, 0.3);
+            border-left: 3px solid #3498db;
+        }
+
+        .menu-item-icon {
+            width: 20px;
+        }
+
+        .menu-item-text {
+            flex: 1;
+        }
+
+        .menu-item-badge {
+            width: 8px;
+            height: 8px;
+            background: #e74c3c;
+            border-radius: 50%;
+        }
+
+        .submenu {
+            padding-left: 44px;
+        }
+
+        .submenu .menu-item {
+            padding: 8px 20px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* メインコンテンツ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ヘッダー */
+        .header {
+            background: white;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .breadcrumb-separator {
+            color: #adb5bd;
+        }
+
+        .breadcrumb-current {
+            color: #212529;
+            font-weight: 500;
+        }
+
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: #f8f9fa;
+            border-color: #3498db;
+        }
+
+        .header-btn.primary {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .header-btn.primary:hover {
+            background: #2980b9;
+        }
+
+        /* コンテンツエリア */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        /* 検索パネル */
+        .search-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .search-panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .date-selector {
+            position: relative;
+        }
+
+        .date-input-btn {
+            padding: 10px 16px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            min-width: 200px;
+        }
+
+        .date-input-btn:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .date-input-btn.active {
+            border-color: #3498db;
+            background: #e7f3ff;
+        }
+
+        .calendar-popup {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 16px;
+            z-index: 1000;
+            display: none;
+            min-width: 320px;
+        }
+
+        .calendar-popup.show {
+            display: block;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .calendar-nav {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            color: #495057;
+        }
+
+        .calendar-nav:hover {
+            background: #f8f9fa;
+        }
+
+        .calendar-month {
+            font-weight: 600;
+            font-size: 14px;
+            color: #212529;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-size: 11px;
+            color: #6c757d;
+            padding: 6px 0;
+            font-weight: 600;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .calendar-day:not(.other-month):hover {
+            background: #e9ecef;
+        }
+
+        .calendar-day.other-month {
+            color: #adb5bd;
+            cursor: default;
+        }
+
+        .calendar-day.selected {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 16px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #cbd5e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #48bb78;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        .clear-btn {
+            padding: 10px 20px;
+            background: white;
+            color: #6c757d;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            border-color: #adb5bd;
+            background: #f8f9fa;
+        }
+
+        .selected-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .date-tag {
+            padding: 6px 12px;
+            background: #e7f3ff;
+            color: #1f618d;
+            border-radius: 4px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-tag-date {
+            font-weight: 600;
+        }
+
+        .time-period-select {
+            padding: 2px 6px;
+            background: white;
+            border: 1px solid #3498db;
+            border-radius: 3px;
+            font-size: 11px;
+            color: #1f618d;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .time-period-select:hover {
+            background: #f8f9fa;
+        }
+
+        .date-tag button {
+            background: none;
+            border: none;
+            color: #1f618d;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 0;
+        }
+
+        /* カレンダービュー */
+        .calendar-view {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-dropdown {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .legend-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .legend-badge.event {
+            background: #10b981;
+            color: white;
+        }
+
+        .legend-badge.workshop {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .legend-badge.training {
+            background: #06b6d4;
+            color: white;
+        }
+
+        .legend-badge.academy {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* 週カレンダー */
+        .week-calendar {
+            overflow-x: auto;
+        }
+
+        .calendar-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .calendar-table thead th {
+            background: #f8f9fa;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 13px;
+            color: #495057;
+            border: 1px solid #e9ecef;
+            font-weight: 600;
+        }
+
+        .calendar-table thead th:first-child {
+            text-align: left;
+            width: 180px;
+        }
+
+        .calendar-table tbody td {
+            border: 1px solid #e9ecef;
+            padding: 8px;
+            height: 100px;
+            vertical-align: top;
+            position: relative;
+        }
+
+        .calendar-table tbody tr.filtered {
+            display: none;
+        }
+
+        .instructor-cell {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 13px;
+            color: #212529;
+            width: 180px;
+        }
+
+        .instructor-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instructor-initials {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .instructor-levels {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .level-badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .event-slot {
+            padding: 4px 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .event-slot.event {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .event-slot.workshop {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .event-slot.training {
+            background: #cffafe;
+            color: #0e7490;
+        }
+
+        .event-slot.academy {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .event-icon {
+            font-size: 10px;
+        }
+
+        .event-time {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .status-badge.full {
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        .filter-info {
+            background: #e7f3ff;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-info-text {
+            font-size: 13px;
+            color: #1f618d;
+        }
+
+        .filter-info-count {
+            font-weight: 600;
+            color: #1f618d;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- サイドバー -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">f3</div>
+            <div class="logo-text">Stivot</div>
+        </div>
+
+        <div class="sidebar-buttons">
+            <button class="sidebar-btn">
+                ➕ New Reservation
+            </button>
+            <button class="sidebar-btn">
+                ➕ New Customer
+            </button>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">🏠</span>
+                    <span class="menu-item-text">Home</span>
+                    <span class="menu-item-badge"></span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Dashboard</div>
+                    <div class="menu-item">
+                        Notifications
+                        <span class="menu-item-badge"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item active">
+                    <span class="menu-item-icon">📅</span>
+                    <span class="menu-item-text">Calendar</span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Instructor</div>
+                    <div class="menu-item">Inventory</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">📋</span>
+                    <span class="menu-item-text">Reservation</span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Reservation Index</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">💰</span>
+                    <span class="menu-item-text">Billing</span>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">👥</span>
+                    <span class="menu-item-text">Customer</span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Customer Index</div>
+                    <div class="menu-item">Agent Index</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">🎓</span>
+                    <span class="menu-item-text">Instructor</span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Instructor Index</div>
+                    <div class="menu-item">Review Index</div>
+                    <div class="menu-item">Class Index</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">📦</span>
+                    <span class="menu-item-text">Item</span>
+                </div>
+                <div class="submenu">
+                    <div class="menu-item">Item Index</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <div class="menu-item">
+                    <span class="menu-item-icon">👤</span>
+                    <span class="menu-item-text">Kotaro Komatsu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <div class="main-content">
+        <!-- ヘッダー -->
+        <div class="header">
+            <div class="breadcrumb">
+                <span>Myschedule</span>
+                <span class="breadcrumb-separator">›</span>
+                <span class="breadcrumb-current">Calendar</span>
+            </div>
+
+            <div class="header-right">
+                <button class="header-btn primary">
+                    ➕ New
+                </button>
+            </div>
+        </div>
+
+        <!-- コンテンツ -->
+        <div class="content-area">
+            <!-- 検索パネル -->
+            <div class="search-panel">
+                <div class="search-panel-header">
+                    <span>🔍</span>
+                    <span class="search-panel-title">インストラクター空き状況検索</span>
+                </div>
+
+                <div class="search-controls">
+                    <div class="date-selector">
+                        <button class="date-input-btn" id="dateInputBtn">
+                            📅 日付を選択
+                            <span id="dateCount"></span>
+                        </button>
+                        <div class="calendar-popup" id="calendarPopup">
+                            <div class="calendar-header">
+                                <button class="calendar-nav" id="prevMonth">←</button>
+                                <div class="calendar-month" id="currentMonth"></div>
+                                <button class="calendar-nav" id="nextMonth">→</button>
+                            </div>
+                            <div class="calendar-grid" id="calendarGrid"></div>
+                        </div>
+                    </div>
+
+                    <div class="mode-toggle" id="modeToggleContainer" style="display: none;">
+                        <span class="toggle-label">全日程空き</span>
+                        <div class="toggle-switch" id="modeToggle">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <span class="toggle-label">1日でも空き</span>
+                    </div>
+
+                    <button class="clear-btn" id="clearBtn">クリア</button>
+                </div>
+
+                <div class="selected-dates" id="selectedDates"></div>
+            </div>
+
+            <!-- カレンダービュー -->
+            <div class="calendar-view">
+                <div class="calendar-view-header">
+                    <div class="filters">
+                        <select class="filter-dropdown">
+                            <option>Style: Week</option>
+                        </select>
+                        <select class="filter-dropdown">
+                            <option>Type: All</option>
+                        </select>
+                        <select class="filter-dropdown">
+                            <option>Tags: All</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="legend-badge event">Event</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge workshop">Workshop</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge training">Training</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge academy">Academy</span>
+                    </div>
+                </div>
+
+                <!-- フィルター情報 -->
+                <div class="filter-info" id="filterInfo" style="display: none;">
+                    <span class="filter-info-text">
+                        <span class="filter-info-count" id="filteredCount"></span>名のインストラクターを表示中
+                    </span>
+                </div>
+
+                <!-- 週カレンダー -->
+                <div class="week-calendar">
+                    <table class="calendar-table" id="calendarTable">
+                        <thead>
+                            <tr>
+                                <th>Instructor</th>
+                                <th>月 3/16</th>
+                                <th>火 3/17</th>
+                                <th>水 3/18</th>
+                                <th>木 3/19</th>
+                                <th>金 3/20</th>
+                                <th>土 3/21</th>
+                                <th>日 3/22</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendarBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // サンプルデータ
+        const instructors = [
+            {
+                id: 1,
+                name: 'Kotaro Komatsu',
+                email: 'mini.nash@zpi-ai.com',
+                initials: 'KK',
+                levels: ['Lv1', 'Lv5'],
+                schedule: {
+                    '2026-03-16': [
+                        { type: 'academy', title: 'Academy', time: '08:00-11:00', period: 'AM' }
+                    ],
+                    '2026-03-17': [
+                        { type: 'event', title: 'Kisen Chuan', time: '08:30-11:30', period: 'AM' }
+                    ]
+                }
+            },
+            {
+                id: 2,
+                name: 'Ami Koyama',
+                email: 'ami.422.kawa@gmail.com',
+                initials: 'AK',
+                levels: ['Lv3', 'Lv5'],
+                schedule: {
+                    '2026-03-16': [
+                        { type: 'event', title: 'Full', time: '全日', period: 'FD' }
+                    ],
+                    '2026-03-18': [
+                        { type: 'workshop', title: 'Mizuno Tako', time: '13:30-16:00', period: 'PM' }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                name: 'Hiro Nakamura',
+                email: 'hiro714nakamura@gmail.com',
+                initials: 'HN',
+                levels: ['Lv2', 'Lv6'],
+                schedule: {
+                    '2026-03-21': [
+                        { type: 'training', title: 'Ken Kudo', time: '09:00-16:00', period: 'AM' },
+                        { type: 'training', title: 'Ken Kudo', time: '09:00-16:00', period: 'PM' }
+                    ],
+                    '2026-03-22': [
+                        { type: 'training', title: 'Ken Kudo', time: '09:00-18:00', period: 'FD' }
+                    ]
+                }
+            },
+            {
+                id: 4,
+                name: 'Kaz Miura',
+                email: 'kazuto.mi984@gmail.com',
+                initials: 'KM',
+                levels: ['Lv5'],
+                schedule: {
+                    '2026-03-19': [
+                        { type: 'workshop', title: 'Mizuno Tako', time: '09:00-18:00', period: 'FD' }
+                    ],
+                    '2026-03-20': [
+                        { type: 'workshop', title: 'Mizuno Tako', time: '09:00-18:00', period: 'FD' }
+                    ],
+                    '2026-03-21': [
+                        { type: 'academy', title: 'Ian McNaugh', time: '09:00-16:00', period: 'AM' },
+                        { type: 'academy', title: 'Ian McNaugh', time: '09:00-16:00', period: 'PM' }
+                    ]
+                }
+            },
+            {
+                id: 5,
+                name: 'Yuki Tanaka',
+                email: 'yuki.tanaka@example.com',
+                initials: 'YT',
+                levels: ['Lv2', 'Lv4'],
+                schedule: {}
+            }
+        ];
+
+        const weekDates = ['2026-03-16', '2026-03-17', '2026-03-18', '2026-03-19', '2026-03-20', '2026-03-21', '2026-03-22'];
+
+        let currentDate = new Date(2026, 2, 1);
+        let selectedDates = [];
+        let dateTimePeriods = {}; // { '2026-03-16': 'FD', '2026-03-17': 'AM', ... }
+        let isDragging = false;
+        let dragStartDate = null;
+        let dragMode = null;
+        let searchMode = 'all';
+
+        const elements = {
+            dateInputBtn: document.getElementById('dateInputBtn'),
+            calendarPopup: document.getElementById('calendarPopup'),
+            calendarGrid: document.getElementById('calendarGrid'),
+            currentMonth: document.getElementById('currentMonth'),
+            prevMonth: document.getElementById('prevMonth'),
+            nextMonth: document.getElementById('nextMonth'),
+            selectedDates: document.getElementById('selectedDates'),
+            dateCount: document.getElementById('dateCount'),
+            modeToggle: document.getElementById('modeToggle'),
+            modeToggleContainer: document.getElementById('modeToggleContainer'),
+            clearBtn: document.getElementById('clearBtn'),
+            calendarBody: document.getElementById('calendarBody'),
+            filterInfo: document.getElementById('filterInfo'),
+            filteredCount: document.getElementById('filteredCount')
+        };
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            elements.currentMonth.textContent = `${year}年${month + 1}月`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const prevLastDay = new Date(year, month, 0);
+
+            const firstDayOfWeek = firstDay.getDay();
+            const daysInMonth = lastDay.getDate();
+            const prevDaysInMonth = prevLastDay.getDate();
+
+            let html = '';
+
+            ['日', '月', '火', '水', '木', '金', '土'].forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+
+            for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+                const day = prevDaysInMonth - i;
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateStr = formatDate(date);
+                const isSelected = selectedDates.includes(dateStr);
+
+                let classes = 'calendar-day';
+                if (isSelected) classes += ' selected';
+
+                html += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
+            }
+
+            const remainingDays = 42 - (firstDayOfWeek + daysInMonth);
+            for (let day = 1; day <= remainingDays; day++) {
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+
+            elements.calendarGrid.innerHTML = html;
+        }
+
+        // イベントリスナーを一度だけ設定（カレンダーグリッド全体に対して）
+        function setupCalendarEvents() {
+            elements.calendarGrid.addEventListener('mousedown', (e) => {
+                const day = e.target.closest('.calendar-day:not(.other-month)');
+                if (!day) return;
+
+                e.preventDefault();
+                isDragging = true;
+                const date = day.dataset.date;
+                dragStartDate = date;
+
+                dragMode = selectedDates.includes(date) ? 'deselect' : 'select';
+                toggleDateSelection(date);
+            });
+
+            elements.calendarGrid.addEventListener('mouseover', (e) => {
+                if (!isDragging) return;
+
+                const day = e.target.closest('.calendar-day:not(.other-month)');
+                if (!day || !dragStartDate) return;
+
+                const date = day.dataset.date;
+
+                // ドラッグ範囲制限
+                const startDateObj = new Date(dragStartDate);
+                const currentDateObj = new Date(date);
+                const daysDiff = Math.abs((currentDateObj - startDateObj) / (1000 * 60 * 60 * 24));
+
+                if (daysDiff <= 21) {
+                    if (dragMode === 'select') {
+                        if (!selectedDates.includes(date)) {
+                            selectedDates.push(date);
+                            dateTimePeriods[date] = 'FD'; // デフォルトで終日
+                            selectedDates.sort();
+                            updateSelectedDatesDisplay();
+                            updateCalendarDisplay();
+                            filterInstructors();
+                        }
+                    } else {
+                        if (selectedDates.includes(date)) {
+                            selectedDates = selectedDates.filter(d => d !== date);
+                            delete dateTimePeriods[date]; // 時間帯情報も削除
+                            updateSelectedDatesDisplay();
+                            updateCalendarDisplay();
+                            filterInstructors();
+                        }
+                    }
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                dragStartDate = null;
+                dragMode = null;
+            });
+        }
+
+        function toggleDateSelection(dateStr) {
+            const index = selectedDates.indexOf(dateStr);
+            if (index > -1) {
+                selectedDates.splice(index, 1);
+                delete dateTimePeriods[dateStr]; // 時間帯情報も削除
+            } else {
+                selectedDates.push(dateStr);
+                dateTimePeriods[dateStr] = 'FD'; // デフォルトで終日
+            }
+            selectedDates.sort();
+            updateSelectedDatesDisplay();
+            updateCalendarDisplay();
+            filterInstructors();
+        }
+
+        function updateCalendarDisplay() {
+            // カレンダー内の日付の見た目だけを更新（DOMを再構築しない）
+            const days = elements.calendarGrid.querySelectorAll('.calendar-day:not(.other-month)');
+            days.forEach(day => {
+                const date = day.dataset.date;
+                if (selectedDates.includes(date)) {
+                    day.classList.add('selected');
+                } else {
+                    day.classList.remove('selected');
+                }
+            });
+        }
+
+        function updateSelectedDatesDisplay() {
+            elements.selectedDates.innerHTML = selectedDates.map(date => {
+                const period = dateTimePeriods[date] || 'FD';
+                return `
+                    <div class="date-tag">
+                        <span class="date-tag-date">${formatDateJP(date)}</span>
+                        <select class="time-period-select" onchange="changeTimePeriod('${date}', this.value)">
+                            <option value="FD" ${period === 'FD' ? 'selected' : ''}>FD</option>
+                            <option value="AM" ${period === 'AM' ? 'selected' : ''}>AM</option>
+                            <option value="PM" ${period === 'PM' ? 'selected' : ''}>PM</option>
+                            <option value="EVE" ${period === 'EVE' ? 'selected' : ''}>EVE</option>
+                        </select>
+                        <button onclick="removeDate('${date}')">×</button>
+                    </div>
+                `;
+            }).join('');
+
+            if (selectedDates.length > 0) {
+                elements.dateCount.textContent = `(${selectedDates.length}日間)`;
+            } else {
+                elements.dateCount.textContent = '';
+            }
+
+            if (selectedDates.length > 1) {
+                elements.modeToggleContainer.style.display = 'flex';
+            } else {
+                elements.modeToggleContainer.style.display = 'none';
+            }
+        }
+
+        function changeTimePeriod(dateStr, period) {
+            dateTimePeriods[dateStr] = period;
+            filterInstructors();
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateJP(dateStr) {
+            const [year, month, day] = dateStr.split('-');
+            return `${month}/${day}`;
+        }
+
+        function removeDate(dateStr) {
+            selectedDates = selectedDates.filter(d => d !== dateStr);
+            delete dateTimePeriods[dateStr]; // 時間帯情報も削除
+            updateSelectedDatesDisplay();
+            updateCalendarDisplay();
+            filterInstructors();
+        }
+
+        function renderWeekCalendar() {
+            let html = '';
+
+            instructors.forEach(instructor => {
+                html += `<tr data-instructor-id="${instructor.id}">`;
+                html += `<td class="instructor-cell">
+                    <div class="instructor-name">
+                        <div class="instructor-initials">${instructor.initials}</div>
+                        <div>
+                            <div>${instructor.name}</div>
+                            <div class="instructor-levels">
+                                ${instructor.levels.map(level => `<span class="level-badge">${level}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </td>`;
+
+                weekDates.forEach(date => {
+                    const events = instructor.schedule[date] || [];
+                    html += `<td>`;
+                    events.forEach(event => {
+                        const statusBadge = event.title === 'Full' ? '<span class="status-badge full">Full</span>' : '';
+                        html += `<div class="event-slot ${event.type}">
+                            <span class="event-icon">🎓</span>
+                            <div style="flex: 1;">
+                                <div>${event.title}${statusBadge}</div>
+                                <div class="event-time">${event.time}</div>
+                            </div>
+                        </div>`;
+                    });
+                    html += `</td>`;
+                });
+
+                html += `</tr>`;
+            });
+
+            elements.calendarBody.innerHTML = html;
+        }
+
+        function filterInstructors() {
+            if (selectedDates.length === 0) {
+                document.querySelectorAll('[data-instructor-id]').forEach(row => {
+                    row.classList.remove('filtered');
+                });
+                elements.filterInfo.style.display = 'none';
+                return;
+            }
+
+            let visibleCount = 0;
+
+            instructors.forEach(instructor => {
+                const row = document.querySelector(`[data-instructor-id="${instructor.id}"]`);
+                if (!row) return;
+
+                let isAvailable = false;
+
+                if (searchMode === 'all') {
+                    // 全日程で指定された時間帯が空いている必要がある
+                    isAvailable = selectedDates.every(date => {
+                        const requiredPeriod = dateTimePeriods[date] || 'FD';
+                        return isInstructorAvailable(instructor, date, requiredPeriod);
+                    });
+                } else {
+                    // 1日でも指定された時間帯が空いていればOK
+                    isAvailable = selectedDates.some(date => {
+                        const requiredPeriod = dateTimePeriods[date] || 'FD';
+                        return isInstructorAvailable(instructor, date, requiredPeriod);
+                    });
+                }
+
+                if (isAvailable) {
+                    row.classList.remove('filtered');
+                    visibleCount++;
+                } else {
+                    row.classList.add('filtered');
+                }
+            });
+
+            elements.filterInfo.style.display = 'flex';
+            elements.filteredCount.textContent = visibleCount;
+        }
+
+        function isInstructorAvailable(instructor, date, requiredPeriod) {
+            const events = instructor.schedule[date] || [];
+
+            if (events.length === 0) {
+                // その日に予定がない = 全時間帯で空き
+                return true;
+            }
+
+            if (requiredPeriod === 'FD') {
+                // 終日空きが必要 = その日に予定がない、または一部時間帯のみの予定
+                const hasFDEvent = events.some(event => event.period === 'FD');
+                const hasAllPeriods = events.some(e => e.period === 'AM') &&
+                    events.some(e => e.period === 'PM');
+                return !hasFDEvent && !hasAllPeriods;
+            } else {
+                // 特定の時間帯が空いている必要がある
+                const hasBusyInPeriod = events.some(event =>
+                    event.period === requiredPeriod || event.period === 'FD'
+                );
+                return !hasBusyInPeriod;
+            }
+        }
+
+        // イベントリスナー
+        elements.dateInputBtn.addEventListener('click', () => {
+            elements.calendarPopup.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!elements.dateInputBtn.contains(e.target) && !elements.calendarPopup.contains(e.target)) {
+                elements.calendarPopup.classList.remove('show');
+            }
+        });
+
+        elements.prevMonth.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        elements.nextMonth.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        elements.modeToggle.addEventListener('click', () => {
+            searchMode = searchMode === 'all' ? 'any' : 'all';
+            elements.modeToggle.classList.toggle('active');
+            filterInstructors();
+        });
+
+        elements.clearBtn.addEventListener('click', () => {
+            selectedDates = [];
+            dateTimePeriods = {}; // 時間帯情報もリセット
+            searchMode = 'all';
+            elements.modeToggle.classList.remove('active');
+            updateSelectedDatesDisplay();
+            updateCalendarDisplay();
+            filterInstructors();
+        });
+
+        // 初期化
+        renderCalendar();
+        setupCalendarEvents(); // イベントリスナーを一度だけ設定
+        renderWeekCalendar();
+    </script>
+</body>
+
+</html>
